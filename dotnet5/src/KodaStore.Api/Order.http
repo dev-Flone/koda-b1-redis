@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:5188
+@idempotencyKey = e1928bd2-6613-4c72-80d5-20e043530299
+
+# @name loginRequest
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "kairn@gmail.com",
+    "password": "Admin#0506"
+}
+
+### 1. List Order: Pagination
+Get {{baseUrl}}/api/v1/orders
+Accept: application/json
+Authorization: Bearer {{loginRequest.response.body.$.accessToken}}
+### 2. Detail Order: Include + ThenInclude
+GET {{baseUrl}}/api/v1/orders/66
+Accept: application/json
+
+### Buat Order Baru
+POST {{baseUrl}}/api/v1/order
+Content-Type: application/json
+Authorization: Bearer {{loginRequest.response.body.$.accessToken}}
+idempotency-key: {{idempotencyKey}}
+
+{
+    "orderNumber": "ORD-002",
+    "items": [
+        {"productCode": "P001", "quantity": 5},
+        {"productCode": "P002", "quantity": 10}
+    ]
+}
+
+### Konfirmasi order
+PATCH {{baseUrl}}/api/v1/orders/2/confirm
+Accept: application/json
+
+### Mengulangi konfirmasi order
+PATCH {{baseUrl}}/api/v1/orders/2/confirm
+Accept: application/json
