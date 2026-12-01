@@ -5,6 +5,7 @@
 
 # dotenv files
 .env
+.env.api
 /env.*
 
 # dotenv diperbolehkan masuk Git
