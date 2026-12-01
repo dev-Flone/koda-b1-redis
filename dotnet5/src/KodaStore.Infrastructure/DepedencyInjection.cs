@@ -1,6 +1,7 @@
 using KodaStore.Application.Abstractions.Persistence;
 using KodaStore.Application.Repositories;
 using KodaStore.Application.Services;
+using KodaStore.Infrastructure.Caching;
 using KodaStore.Infrastructure.Data;
 using KodaStore.Infrastructure.Identity;
 using KodaStore.Infrastructure.Persistence;

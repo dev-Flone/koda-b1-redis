@@ -14,6 +14,9 @@ using KodaStore.Application;
 using KodaStore.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Http.Resilience;
+using KodaStore.Infrastructure.Caching;
+using Microsoft.Extensions.Caching.Distributed;
+using KodaStore.Application.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -45,6 +48,17 @@ builder.Services.AddProblemDetails(options =>
         context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
     };
 });
+
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDistributedMemoryCache();
+}
+else
+{
+    builder.Services.AddRedisCaching(builder.Configuration);
+}
+
+builder.Services.AddScoped<ICacheService, RedisCacheService>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddApplication();
@@ -100,7 +114,8 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser().RequireRole(AppRoles.Customer));
 });
 
-// Resilience Pattern
+
+// Resilience
 if (builder.Environment.IsDevelopment())
 {
     builder.Services
@@ -136,10 +151,37 @@ if (builder.Environment.IsDevelopment())
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+
+    app.MapGet("/api/dev/redis-test", async (IDistributedCache cache, CancellationToken cancellationToken) =>
+    {
+        const string key = "connection-test";
+        const string message = "Redis connection successfully";
+
+        await cache.SetStringAsync(key, message, new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+        }, cancellationToken);
+
+        var result = await cache.GetStringAsync(key, cancellationToken);
+
+        if (result != message)
+        {
+            return Results.Problem(statusCode: 503, detail: "Redis verification failed");
+        }
+
+        return Results.Ok(new
+        {
+            status = "Connected",
+            key,
+            value = result
+        });
+    });
+
     app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 
     using var scope = app.Services.CreateScope();

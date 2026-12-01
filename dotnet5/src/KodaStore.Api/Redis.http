@@ -1,0 +1,17 @@
+@baseUrl = http://localhost:5188
+
+### Test Redis
+GET {{baseUrl}}/api/dev/redis-test
+Accept: application/json
+
+### GET Product
+GET {{baseUrl}}/api/v1/products/P001
+Accept: application/json
+
+### GET Product
+GET {{baseUrl}}/api/v1/products
+Accept: application/json
+
+### GET Product
+GET {{baseUrl}}/api/v1/categories/1/products
+Accept: application/json

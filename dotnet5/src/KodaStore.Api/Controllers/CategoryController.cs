@@ -15,7 +15,7 @@ public sealed class CategoryController(ICategoryService service) : ControllerBas
     private readonly ICategoryService _service = service;
 
     [AllowAnonymous]
-    [HttpGet("{categoryId:int}/produtcs")]
+    [HttpGet("{categoryId:int}/products")]
     public async Task<ActionResult<CategoryProductsResponse>> GetProducts(int categoryId, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
     {
         if (categoryId <= 0 || page < 1 || pageSize is < 1 or > 50) return BadRequest(new ProblemDetails

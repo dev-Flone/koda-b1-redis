@@ -1,15 +1,19 @@
-﻿using KodaStore.Application.Abstractions.Persistence;
+﻿using KodaStore.Application.Abstractions;
+using KodaStore.Application.Abstractions.Persistence;
 using KodaStore.Application.Common;
 using KodaStore.Application.DTOs;
 using KodaStore.Application.Repositories;
 using KodaStore.Domain.Entities;
+using Microsoft.Extensions.Logging;
 
 namespace KodaStore.Application.Services;
 
-public sealed class CategoryService(ICategoryRepository repository, IUnitOfWork unitOfWork) : ICategoryService
+public sealed class CategoryService(ICategoryRepository repository, ICacheService cacheService, ILogger<CategoryService> logger, IUnitOfWork unitOfWork) : ICategoryService
 {
     private readonly ICategoryRepository _repository = repository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
+    private readonly ICacheService _cacheService = cacheService;
+    private readonly ILogger<CategoryService> _logget = logger;
 
     public Task<CategoryAssignStatus> AssignProductAsync(string productCode, AssignedProductCategoryRequest request, CancellationToken cancellationToken = default)
     {
@@ -62,10 +66,15 @@ public sealed class CategoryService(ICategoryRepository repository, IUnitOfWork 
     {
         if (categoryId <= 0 || page <= 0 || pageSize is < 1 or > 50) throw new ArgumentOutOfRangeException(nameof(page), "Pagination atau Category id tidak valid");
 
-        return _repository.GetProductAsync(categoryId, page, pageSize, cancellationToken);
+        var cachedKey = $"category:{categoryId}:products:page:{page}:size:{pageSize}";
+
+        return _cacheService.GetOrCreateAsync(
+            cachedKey,
+            token => _repository.GetProductAsync(categoryId, page, pageSize, token),
+            TimeSpan.FromMinutes(2),
+            cancellationToken
+        );
     }
-
-
 
     // HELPER
     private static (string Name, string[] Codes) ValidateAndNormalize(CreateCategoryProductRequest request)
