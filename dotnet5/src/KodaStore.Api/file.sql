@@ -130,3 +130,53 @@ FROM     sys.indexes AS i
 WHERE    i.object_id = OBJECT_ID(N'dbo.Product')
          AND i.name IS NOT NULL
 ORDER BY i.name;
+
+
+
+-- Create Account
+IF DB_ID(N'ecommercedb') IS NULL
+BEGIN
+    CREATE DATABASE [ecommercedb];
+END
+GO
+
+USE [ecommercedb];
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'Kairn')
+BEGIN
+    CREATE USER [Kairn] FOR LOGIN [Kairn];
+END
+GO
+
+ALTER ROLE [db_owner] ADD MEMBER [Kairn];
+GO
+
+
+-- Permission
+IF DB_ID(N'ecommercedb') IS NULL
+BEGIN
+    CREATE DATABASE [ecommercedb];
+END
+GO
+
+USE [ecommercedb];
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'Kairn')
+BEGIN
+    CREATE USER [Kairn] FOR LOGIN [Kairn];
+END
+GO
+
+ALTER ROLE [db_owner] ADD MEMBER [Kairn];
+GO
+
+
+
+-- Check Server
+SELECT 
+    @@SERVERNAME AS ServerName,
+    local_tcp_port AS TcpPort
+FROM sys.dm_exec_connections
+WHERE session_id = @@SPID;

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KodaStore.MockShipping")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7eed829aa40e9d31a7471ef0227c96fdbdfc6d0f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f5239023c822cbd519cdf3c554d67e9d15baf674")]
 [assembly: System.Reflection.AssemblyProductAttribute("KodaStore.MockShipping")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KodaStore.MockShipping")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

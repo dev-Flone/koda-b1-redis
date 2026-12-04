@@ -35,7 +35,7 @@ services:
     image: kodastore-api:local
     restart: unless-stopped
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "host.docker.internal:172.20.160.1"
     env_file:
       - .env.api
     environment:

@@ -1,4 +1,4 @@
-@url = http://localhost:5188
+@url = http://localhost:5231
 
 # GET {{url}}/weatherforecast/
 # Accept: application/json

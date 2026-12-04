@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5188
+@baseUrl = http://localhost:5231
 
 ### Test Rollback
 POST {{baseUrl}}/api/v1/categories/

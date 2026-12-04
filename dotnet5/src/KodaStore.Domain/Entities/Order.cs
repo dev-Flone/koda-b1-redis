@@ -1,5 +1,4 @@
-﻿using System.ComponentModel;
-using KodaStore.Domain.Exceptions;
+﻿using KodaStore.Domain.Exceptions;
 
 namespace KodaStore.Domain.Entities;
 
